@@ -2,11 +2,11 @@ import time
 from led import setLED
 
 # Timing constants (in seconds)
-DOT_DURATION = 0.3  # Duration of a dot 
-DASH_DURATION = DOT_DURATION * 3  
-SYMBOL_GAP = DOT_DURATION  # Gap between dots/dashes in same letter
-LETTER_GAP = DOT_DURATION * 3  # Gap between letters
-WORD_GAP = DOT_DURATION * 7  # Gap between words
+DOT_DURATION = 0.3                 # Duration of a dot (300ms is beginner-friendly, according to Claude.)
+DASH_DURATION = DOT_DURATION * 3
+SYMBOL_GAP = DOT_DURATION          # Gap between dots/dashes in same letter
+LETTER_GAP = DOT_DURATION * 3      # Gap between letters
+WORD_GAP = DOT_DURATION * 7        # Gap between words
 
 MORSE_CODE = {
     'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
@@ -17,7 +17,7 @@ MORSE_CODE = {
     'Z': '--..',
     '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
     '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
-    ' ': ' '  # Space represents word gap
+    ' ': ' '  # Space represents a word gap
 }
 
 
@@ -81,13 +81,12 @@ def send_morse_message(message):
 
 
 if __name__ == "__main__":
-    # Example usage
     message = "hello eric"
     
     try:
         send_morse_message(message)
     except KeyboardInterrupt:
         print("\nTransmission interrupted")
-        setLED(0)  # Ensure LED is off
+        setLED(0)  # Ensure LED is off if interrupted
     finally:
         setLED(0)  # Clean up - turn off LED

@@ -13,10 +13,7 @@ def check_internet_connection():
     Returns True if successful, False otherwise.
     """
     try:
-        # Make a GET request to example.com with a 5 second timeout
         response = requests.get('http://example.com', timeout=5)
-        
-        # Check if the request was successful (status code 200)
         return response.status_code == 200
     
     except requests.ConnectionError:
@@ -31,10 +28,7 @@ def check_internet_connection():
 
 def check_api_connection():
     try:
-        # Make a GET request to example.com with a 5 second timeout
-        response = make_api_request("/ping")
-        
-        # Check if the request was successful (status code 200)
+        response = make_api_request("/ping", timeout=5)
         return response.status_code == 200
     
     except requests.ConnectionError:
@@ -49,10 +43,7 @@ def check_api_connection():
 
 def check_api_auth():
     try:
-        # Make a GET request to example.com with a 5 second timeout
-        response = make_api_request("/verify_plant_creds")
-        
-        # Check if the request was successful (status code 200)
+        response = make_api_request("/verify_plant_creds", timeout=5)
         return response.status_code == 200
     
     except requests.ConnectionError:

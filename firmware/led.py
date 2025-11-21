@@ -1,4 +1,4 @@
-# This is a script for controlling the built-in "ACT" led on the raspberry pi 4.
+# This is a script for controlling the built-in "ACT" green led on the raspberry pi 4.
 # See https://raspberrypi.stackexchange.com/questions/103794/is-there-any-built-in-led-connected-with-gpio-pin
 
 import subprocess

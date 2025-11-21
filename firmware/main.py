@@ -7,7 +7,6 @@ import utils
 
 
 def main():
-
     env_vars = load_environment_variables()
     if env_vars is None:
         print("Exiting due to error loading environment variables.")
