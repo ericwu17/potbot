@@ -53,7 +53,7 @@ try:
         print("Accel:", accel, "| Temp: {:.2f} °C | Tilt angle: {:.1f}°".format(temp_c, angle))
 
         if angle > FALLEN_ANGLE_DEG:
-            print("water fallen")
+            print("plant fallen")
 
         time.sleep(5)  # check every 5 seconds
 

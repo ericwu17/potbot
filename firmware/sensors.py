@@ -1,7 +1,31 @@
 import random
 import RPi.GPIO as GPIO
+from mpu6050 import mpu6050
+import time
+import math
 import utils
 
+# this function gets the angle of IMU
+def get_tilt_angle_deg(accel):
+    """
+    Compute the tilt angle between the gravity vector and the sensor's Z axis.
+    accel: dict with 'x', 'y', 'z' in units of g.
+    Returns angle in degrees.
+    """
+    ax = accel['x']
+    ay = accel['y']
+    az = accel['z']
+
+    # Magnitude of acceleration vector
+    mag = math.sqrt(ax*ax + ay*ay + az*az)
+    if mag == 0:
+        return 0.0
+
+    # cos(theta) = az / |a|, clamp to [-1, 1] for safety
+    cos_theta = max(-1.0, min(1.0, az / mag))
+    angle_rad = math.acos(cos_theta)
+    angle_deg = math.degrees(angle_rad)
+    return angle_deg
 
 def read_moisture():
     PIN = utils.SOIL_PIN
@@ -25,5 +49,31 @@ def read_temp():
 
 
 def is_tipped():
-    # TODO: implement actual sensor logic
-    return False
+    # I2C address (default for MPU6050)
+    sensor = mpu6050(0x68)
+
+    # Angle threshold in degrees above which we consider the "cup" fallen
+    FALLEN_ANGLE_DEG = 60.0  # you can adjust this
+    try:
+        while True:
+            accel = sensor.get_accel_data()
+            temp_c = sensor.get_temp()
+            angle = get_tilt_angle_deg(accel)
+
+            #print("Accel:", accel, "| Temp: {:.2f} °C | Tilt angle: {:.1f}°".format(temp_c, angle))
+
+            if angle > FALLEN_ANGLE_DEG:
+                print("plant fallen")
+                return True #plant has fallen
+            else:
+                return False #plant not fallen
+
+            #time.sleep(5)  # check every 5 seconds
+    except KeyboardInterrupt:
+        print("Exiting...")
+def temperature_from_IMU():
+    sensor = mpu6050(0x68)
+    temp_c = sensor.get_temp()
+    return temp_c
+
+
