@@ -1,7 +1,15 @@
-#VCC — — — — — — — — — 5V pin — — — -which is— — — — Pin 4
-#GND — — — — — — — — — GND — — — — which is— — —- Pin 6
-#SCL — — — — — — — — — GPIO 3- — — — which is — — — — Pin 5
-#SDA — — — — — — — — — GPIO 2- — — — which is — — — Pin 3
+#VCC 5V pin which is Pin 4
+#GND GND which is Pin 6
+#SCL GPIO 3 which is Pin 5
+#SDA GPIO 2 which is Pin 3
+
+#need to run python3 IMU.py
+#make sure to do sudo raspi-config 3 enable I2C
+#install sudo apt update
+# install sudo apt install -y python3-smbus python3-pip i2c-tools
+# sudo i2cdetect -y 1 this spits 0x68
+# install pip3 install mpu6050-raspberrypi
+
 
 import utils
 
