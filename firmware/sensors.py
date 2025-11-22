@@ -28,6 +28,13 @@ def get_tilt_angle_deg(accel):
     return angle_deg
 
 def read_moisture():
+    GPIO.setmode(GPIO.BCM)
+
+    PIN = utils.SOIL_PIN
+
+# Set pin as input with pull-down resistor (adjust if needed)
+    GPIO.setup(PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+
     PIN = utils.SOIL_PIN
     value = GPIO.input(PIN)
     if value == GPIO.HIGH:
