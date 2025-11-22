@@ -3,6 +3,11 @@ import sys
 
 from potbot_requests import make_api_request
 
+#declaring all pin out constants here
+SOIL_PIN = 21
+IMU_SCL = 3
+IMU_SDA = 5
+
 # Global holder for loaded environment variables (dict) or None
 ENV_VARS = None
 

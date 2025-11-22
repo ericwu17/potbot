@@ -1,9 +1,10 @@
 import random
 import RPi.GPIO as GPIO
+import utils
 
 
 def read_moisture():
-    PIN = 3
+    PIN = utils.SOIL_PIN
     value = GPIO.input(PIN)
     if value == GPIO.HIGH:
         return 0  # no water detected
