@@ -1,10 +1,14 @@
 import random
+import RPi.GPIO as GPIO
+
 
 def read_moisture():
-    # TODO: implement actual sensor logic
-
-    # for now, return a random number
-    return random.uniform(0, 100)
+    PIN = 3
+    value = GPIO.input(PIN)
+    if value == GPIO.HIGH:
+        return 0  # no water detected
+    else:
+        return 1  # water detected
 
 def read_light():
     # TODO: implement actual sensor logic

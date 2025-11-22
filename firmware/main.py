@@ -2,6 +2,7 @@ import requests
 import sys
 import os
 import time
+import RPi.GPIO as GPIO
 
 from utils import check_internet_connection, check_api_connection, check_api_auth, load_environment_variables
 import utils
@@ -57,6 +58,12 @@ def main_loop():
     SENSOR_LOG_INTERVAL = 60   # seconds
     TIP_CHECK_INTERVAL = 1     # seconds
     TIP_NOTIFICATION_COOLDOWN=86400 # seconds
+
+    GPIO.setmode(GPIO.BCM)
+
+    # Set pin as input with pull-down resistor (adjust if needed)
+    # For the soil moisture pin
+    GPIO.setup(3, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
     while True:
         current_time = time.time()
