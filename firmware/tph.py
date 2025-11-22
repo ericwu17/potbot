@@ -18,7 +18,7 @@ bme280 = adafruit_bme280.Adafruit_BME280_SPI(spi, cs)
 bme280.sea_level_pressure = 1013.25
 
 while True:
-    print(f"Temperature: {bme280.temperature:.2f} °C")
+    print(f"Temperature: {bme280.temperature:.2f} Celsius")
     print(f"Humidity: {bme280.humidity:.2f} %")
     print(f"Pressure: {bme280.pressure:.2f} hPa")
     print("-------------------------------")
