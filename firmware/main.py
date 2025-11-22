@@ -63,7 +63,7 @@ def main_loop():
 
     # Set pin as input with pull-down resistor (adjust if needed)
     # For the soil moisture pin
-    GPIO.setup(3, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+    GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
     while True:
         current_time = time.time()
