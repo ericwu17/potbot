@@ -35,6 +35,7 @@ The frontend runs on `http://localhost:3000` and expects the backend to be at `h
 For deployment, I actually run `npm run build`, and the build the backend.
 The backend will look at the build output of the frontend, and then serve those files.
 The backend itself runs under the URL path `/api/...`.
+See '`run_build.sh` to see what is done for deployment.
 
 ### firmware
 
