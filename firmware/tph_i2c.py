@@ -1,12 +1,20 @@
 import time
-from smbus2 import SMBus
-from bme280 import BME280
+import board
+import busio
+from adafruit_bme280 import basic as adafruit_bme280
 
-bus = SMBus(1)
-bme280 = BME280(i2c_dev = bus)
-bme280.setup(mode="forced")
+# I2C setup
+i2c = busio.I2C(board.SCL, board.SDA)
+
+# Initialize the sensor
+bme280 = adafruit_bme280.Adafruit_BME280_I2C(i2c)
+
+# Optional: set sea-level pressure for altitude calculation
+bme280.sea_level_pressure = 1013.25
 
 while True:
-    temperature = bme280.get_temperature()
-    print(f"{temperature:05.2f} C")
+    print(f"Temperature: {bme280.temperature:.2f} °C")
+    print(f"Humidity: {bme280.humidity:.2f} %")
+    print(f"Pressure: {bme280.pressure:.2f} hPa")
+    print("-------------------------------")
     time.sleep(3)
