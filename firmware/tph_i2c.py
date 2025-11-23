@@ -1,6 +1,6 @@
 import time
 from smbus2 import smbus2
-import BME280
+import bme280
 
 bus = SMBus(1)
 bme280 = BME280(i2c_dev = bus)
