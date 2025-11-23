@@ -2,10 +2,10 @@ from picamera2 import Picamera2
 import cv2
 
 # Load the pre-trained Haar Cascade classifier for cat faces
-cat_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalcatface.xml')
+cat_cascade = cv2.CascadeClassifier('./haarcascade_frontalcatface.xml')
 
 picam2 = Picamera2()
-config = picam2.create_preview_configuration(main={"format": "BGR888", "size": (640, 480)})
+config = picam2.create_preview_configuration(main={"format": "BGR888", "size": (1920, 1080)})
 picam2.configure(config)
 picam2.start()
 
@@ -34,16 +34,15 @@ while True:
     cats = cat_cascade.detectMultiScale(
         frame_resized,
         scaleFactor=1.1,
-        minNeighbors=6,
-        minSize=(75, 75)
+        minNeighbors=4,
+        minSize=(40, 40)
     )
     
     # Check if any cats were detected
-    if len(cats) > 0 and not cat_detected:
-        print(f"🐱 CAT DETECTED! Found {len(cats)} cat face(s)!")
-        cat_detected = True
-    elif len(cats) == 0 and cat_detected:
-        cat_detected = False
+    if len(cats) > 0:
+        print(f"CAT DETECTED! Found {len(cats)} cat face(s)!")
+    else:
+        print("No cats :(")
     
     # Draw rectangles around detected cat faces
     for (x, y, w, h) in cats:
