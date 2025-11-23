@@ -9,6 +9,7 @@ import utils
 from potbot_requests import make_api_request
 import sensors
 import command_handler
+import sensors
 
 
 def main():
@@ -59,11 +60,7 @@ def main_loop():
     TIP_CHECK_INTERVAL = 1     # seconds
     TIP_NOTIFICATION_COOLDOWN=86400 # seconds
 
-    GPIO.setmode(GPIO.BCM)
-
-    # Set pin as input with pull-down resistor (adjust if needed)
-    # For the soil moisture pin
-    GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+    sensors.initialize_sensors()
 
     while True:
         current_time = time.time()

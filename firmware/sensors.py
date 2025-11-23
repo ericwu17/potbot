@@ -5,6 +5,17 @@ import time
 import math
 import utils
 
+
+IMU_sensor = None
+
+def initialize_sensors():
+    global IMU_sensor
+    GPIO.setmode(GPIO.BCM)
+    GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+    IMU_sensor = mpu6050(0x68)
+
+    print("Done initializing sensors.")
+
 # this function gets the angle of IMU
 def get_tilt_angle_deg(accel):
     """
@@ -57,7 +68,8 @@ def read_temp():
 
 def is_tipped():
     # I2C address (default for MPU6050)
-    sensor = mpu6050(0x68)
+    global IMU_sensor
+    sensor = IMU_sensor
 
     # Angle threshold in degrees above which we consider the "cup" fallen
     FALLEN_ANGLE_DEG = 60.0  # you can adjust this
@@ -79,7 +91,8 @@ def is_tipped():
     except KeyboardInterrupt:
         print("Exiting...")
 def temperature_from_IMU():
-    sensor = mpu6050(0x68)
+    global IMU_sensor
+    sensor = IMU_sensor
     temp_c = sensor.get_temp()
     return temp_c
 
