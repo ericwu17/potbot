@@ -1,5 +1,5 @@
 import time
-from smbus2 import smbus2
+import smbus2
 import bme280
 
 bus = SMBus(1)
