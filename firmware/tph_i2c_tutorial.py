@@ -1,7 +1,7 @@
 from bme280 import BME280
 
 # Create sensor
-bme280 = BME280()
+bme280 = BME280(address=0x77)
 
 # Read values
 temp, pres, hum = bme280.read()
