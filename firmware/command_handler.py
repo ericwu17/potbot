@@ -1,4 +1,8 @@
 
+def initialize_command_handler():
+    if config.ENABLE_RECEIVING_COMMANDS:
+        # nothing to do for now. Later, we will be setting some GPIO as an output.
+        pass
 
 def handle_command(command):
     if command == "WATER":

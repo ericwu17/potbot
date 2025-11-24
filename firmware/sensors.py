@@ -5,17 +5,18 @@ import time
 import math
 import utils
 from bme280 import BME280
+import config
 
 
 IMU_sensor = None
 
 def initialize_sensors():
     global IMU_sensor
-    GPIO.setmode(GPIO.BCM)
-    GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
-    IMU_sensor = mpu6050(0x68)
 
-    print("Done initializing sensors.")
+    if config.ENABLE_SENSOR_LOGGING or config.ENABLE_FALL_NOTIFICATIONS:
+        IMU_sensor = mpu6050(0x68)
+    if config.ENABLE_SENSOR_LOGGING:
+        GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
 # this function gets the angle of IMU
 def get_tilt_angle_deg(accel):
@@ -40,11 +41,9 @@ def get_tilt_angle_deg(accel):
     return angle_deg
 
 def read_moisture():
-    GPIO.setmode(GPIO.BCM)
-
     PIN = utils.SOIL_PIN
 
-# Set pin as input with pull-down resistor (adjust if needed)
+    # Set pin as input with pull-down resistor (adjust if needed)
     GPIO.setup(PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
     PIN = utils.SOIL_PIN
@@ -98,6 +97,7 @@ def is_tipped():
             #time.sleep(5)  # check every 5 seconds
     except KeyboardInterrupt:
         print("Exiting...")
+
 def temperature_from_IMU():
     global IMU_sensor
     sensor = IMU_sensor
