@@ -66,8 +66,8 @@ def main_loop():
     GPIO.setmode(GPIO.BCM)
     camera.initialize_camera()
     command_handler.initialize_command_handler()
-    sensors.initialize_data_logging_sensors()
-    
+    sensors.initialize_sensors()
+
 
     while True:
         current_time = time.time()

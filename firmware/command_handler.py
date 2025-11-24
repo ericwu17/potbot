@@ -1,3 +1,4 @@
+import config
 
 def initialize_command_handler():
     if config.ENABLE_RECEIVING_COMMANDS:

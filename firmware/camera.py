@@ -2,6 +2,9 @@ from picamera2 import Picamera2
 import cv2
 import time
 
+import config
+from potbot_requests import make_api_request
+
 
 cat_cascade = None
 picam2 = None
@@ -12,12 +15,12 @@ def initialize_camera():
     global cat_cascade
     global picam2
 
-    if config.ENABLE_CAT_DETECTION
+    if config.ENABLE_CAT_DETECTION:
         cat_cascade = cv2.CascadeClassifier('./haarcascade_frontalcatface.xml')
 
         picam2 = Picamera2()
-        config = picam2.create_preview_configuration(main={"format": "BGR888", "size": (1920, 1080)})
-        picam2.configure(config)
+        camera_config = picam2.create_preview_configuration(main={"format": "BGR888", "size": (1920, 1080)})
+        picam2.configure(camera_config)
         picam2.start()
 
 
@@ -27,7 +30,7 @@ def check_for_cats():
     global picam2 
 
 
-    if config.ENABLE_CAT_DETECTION
+    if config.ENABLE_CAT_DETECTION:
         frame = picam2.capture_array()
 
         # Convert to grayscale (Haar Cascades work better with grayscale images)
