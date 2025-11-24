@@ -4,6 +4,7 @@ from mpu6050 import mpu6050
 import time
 import math
 import utils
+from bme280 import BME280
 
 
 IMU_sensor = None
@@ -61,9 +62,16 @@ def read_light():
 
 def read_temp():
     # TODO: implement actual sensor logic
+    bme280 = BME280(address=0x77)
+    temp, pres, hum = bme280.read()
 
-    # for now, return a random number
-    return random.uniform(0, 100)
+    return temp
+
+def read_humidity():
+    bme280 = BME280(address=0x77)
+    temp, pres, hum = bme280.read()
+    return hum
+
 
 
 def is_tipped():
