@@ -11,6 +11,8 @@ import sensors
 import command_handler
 import sensors
 import config
+import camera
+
 
 def main():
     env_vars = load_environment_variables()
@@ -62,7 +64,7 @@ def main_loop():
 
 
     GPIO.setmode(GPIO.BCM)
-    # todo: initialize cat detection here.
+    camera.initialize_camera()
     command_handler.initialize_command_handler()
     sensors.initialize_data_logging_sensors()
     
@@ -136,7 +138,7 @@ def main_loop():
             
 
         if config.ENABLE_CAT_DETECTION:
-            pass  # TODO: implement cat detection
+            camera.check_for_cats()
 
         # small wait (prevent busy loop)
         time.sleep(0.1)
