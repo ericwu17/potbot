@@ -1,12 +1,22 @@
-import board
-from adafruit_bme280 import basic as adafruit_bme280
-i2c = board.I2C()  # uses board.SCL and board.SDA
-bme280 = adafruit_bme280.Adafruit_BME280_I2C(i2c)
+from bme280 import BME280
 
-print("\nTemperature: %0.1f C" % bme280.temperature)
-print("Humidity: %0.1f %%" % bme280.humidity)
-print("Pressure: %0.1f hPa" % bme280.pressure)
+# Create sensor
+bme280 = BME280()
 
-bme280.sea_level_pressure = 1013.4
+# Read values
+temp, pres, hum = bme280.read()
 
-print("Altitude = %0.2f meters" % bme280.altitude)
+print("\nTemperature: %0.1f C" % temp)
+print("Humidity: %0.1f %%" % hum)
+print("Pressure: %0.1f hPa" % pres)
+
+# Approx altitude calculation (same as Adafruit)
+sea_level_pressure = 1013.4  # hPa
+
+# Avoid divide-by-zero
+if pres > 0:
+    altitude = 44330 * (1.0 - (pres / sea_level_pressure) ** (1 / 5.255))
+else:
+    altitude = 0
+
+print("Altitude = %0.2f meters" % altitude)
