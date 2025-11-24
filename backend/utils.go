@@ -99,3 +99,47 @@ func sendEmail(to, subject, body string) error {
 	addr := mailServer + ":" + mailPort
 	return smtp.SendMail(addr, auth, from, []string{to}, []byte(msg.String()))
 }
+
+func sendEmailWithAttachment(to, subject, body, attachmentName string, attachmentDataBase64 string) error {
+	from := os.Getenv("POTBOT_EMAIL_ADDRESS")
+	pass := os.Getenv("POTBOT_EMAIL_PASSWORD")
+	mailServer := os.Getenv("POTBOT_MAIL_SERVER")
+	mailPort := os.Getenv("POTBOT_MAIL_PORT")
+
+	if from == "" || pass == "" || mailServer == "" || mailPort == "" {
+		return fmt.Errorf("email configuration not set in environment")
+	}
+
+	auth := smtp.PlainAuth("", from, pass, mailServer)
+
+	headers := map[string]string{
+		"From":         from,
+		"To":           to,
+		"Subject":      subject,
+		"MIME-Version": "1.0",
+		"Content-Type": "multipart/mixed; boundary=potbot_boundary_string",
+	}
+
+	var msg strings.Builder
+	for k, v := range headers {
+		msg.WriteString(fmt.Sprintf("%s: %s\r\n", k, v))
+	}
+	msg.WriteString("\r\n")
+	msg.WriteString("--potbot_boundary_string\r\n")
+	msg.WriteString("Content-Type: text/plain; charset=\"utf-8\"\r\n")
+	msg.WriteString("\r\n")
+	msg.WriteString(body)
+	msg.WriteString("\r\n")
+
+	msg.WriteString("--potbot_boundary_string\r\n")
+	msg.WriteString(fmt.Sprintf("Content-Type: image/jpeg; name=\"%s\"\r\n", attachmentName))
+	msg.WriteString("Content-Transfer-Encoding: base64\r\n")
+	msg.WriteString(fmt.Sprintf("Content-Disposition: attachment; filename=\"%s\"\r\n", attachmentName))
+	msg.WriteString("\r\n")
+	msg.WriteString(attachmentDataBase64)
+	msg.WriteString("\r\n")
+	msg.WriteString("--potbot_boundary_string--\r\n")
+
+	addr := mailServer + ":" + mailPort
+	return smtp.SendMail(addr, auth, from, []string{to}, []byte(msg.String()))
+}

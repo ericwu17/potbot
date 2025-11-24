@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -191,10 +192,23 @@ func handlePlantNotify(w http.ResponseWriter, r *http.Request) {
 		body = fmt.Sprintf("Hi — your plant (ID: %s) appears to have fallen over. Please check on it.", plantID)
 	}
 
-	if err := sendEmail(ownerEmail.String, subject, body); err != nil {
-		log.Printf("error sending notification email: %v", err)
-		http.Error(w, "server error", http.StatusInternalServerError)
-		return
+	if strings.HasPrefix(req.NotificationType, "CAT_SEEN:") {
+		// the cat image is provided as a base-64 encoded string after the colon
+		catImageB64 := strings.TrimPrefix(req.NotificationType, "CAT_SEEN:")
+		subject = "Your plant has seen a cat!"
+		body = fmt.Sprintf("Hi — your plant (ID: %s) has spotted a cat!", plantID)
+
+		if err := sendEmailWithAttachment(ownerEmail.String, subject, body, "cat.jpg", catImageB64); err != nil {
+			log.Printf("error sending notification email with attachment: %v", err)
+			http.Error(w, "server error", http.StatusInternalServerError)
+			return
+		}
+	} else {
+		if err := sendEmail(ownerEmail.String, subject, body); err != nil {
+			log.Printf("error sending notification email: %v", err)
+			http.Error(w, "server error", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	w.WriteHeader(http.StatusOK)
