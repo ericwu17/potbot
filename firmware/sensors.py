@@ -1,22 +1,26 @@
 import random
 import RPi.GPIO as GPIO
 from mpu6050 import mpu6050
+from bme280 import BME280
 import time
 import math
+
 import utils
-from bme280 import BME280
 import config
 
 
 IMU_sensor = None
+BME_sensor = None
 
 def initialize_sensors():
     global IMU_sensor
+    global BME_sensor
 
     if config.ENABLE_SENSOR_LOGGING or config.ENABLE_FALL_NOTIFICATIONS:
         IMU_sensor = mpu6050(0x68)
     if config.ENABLE_SENSOR_LOGGING:
         GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+        BME_sensor = BME280(address=0x77)
 
 # this function gets the angle of IMU
 def get_tilt_angle_deg(accel):
@@ -60,15 +64,13 @@ def read_light():
     return random.uniform(0, 100)
 
 def read_temp():
-    # TODO: implement actual sensor logic
-    bme280 = BME280(address=0x77)
-    temp, pres, hum = bme280.read()
-
+    global BME_sensor
+    temp, pres, hum = BME_sensor.read()
     return temp
 
 def read_humidity():
-    bme280 = BME280(address=0x77)
-    temp, pres, hum = bme280.read()
+    global BME_sensor
+    temp, pres, hum = BME_sensor.read()
     return hum
 
 
