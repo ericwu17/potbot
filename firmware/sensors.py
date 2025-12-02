@@ -17,10 +17,10 @@ def initialize_sensors():
     global BME_sensor
 
     if config.ENABLE_SENSOR_LOGGING or config.ENABLE_FALL_NOTIFICATIONS:
-        IMU_sensor = mpu6050(0x68)
+        IMU_sensor = mpu6050(utils.IMU_ADDR)
     if config.ENABLE_SENSOR_LOGGING:
         GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
-        BME_sensor = BME280(address=0x77)
+        BME_sensor = BME280(address=utils.TEMP_ADDR)
 
 # this function gets the angle of IMU
 def get_tilt_angle_deg(accel):

@@ -14,6 +14,10 @@ TPH_SCK = 23
 TPH_SDO = 19
 TPH_SDI = 21
 TPH_CS  = 24
+#BME280 temp and humidity using I2C 
+
+TEMP_ADDR = 0x77
+IMU_ADDR = 0x68
 
 # Global holder for loaded environment variables (dict) or None
 ENV_VARS = None

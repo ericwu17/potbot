@@ -6,7 +6,7 @@
 #need to run python3 IMU.py
 #make sure to do sudo raspi-config 3 enable I2C
 #install sudo apt update
-# install sudo apt install -y python3-smbus python3-pip i2c-tools
+# install sudo apt install -y pyth`on3-smbus python3-pip i2c-tools
 # sudo i2cdetect -y 1 this spits 0x68
 # install pip3 install mpu6050-raspberrypi
 
