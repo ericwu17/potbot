@@ -196,12 +196,13 @@ export default function PlantDetails({ plantID, plantName }) {
 
     return (
         <div>
+            {/* A button to issue a "water plant" command */}
+            <button onClick={() => issueCommand(plantID, "WATER")}>Water {plantName}</button>
+
             <div>Data for {plantName}:</div>
+
             {/* TODO: add some toggles and/or inputs here to allow users to customize chart time range... */}
             {/* TODO: show some stats about the data (we might want to show the mean or sum?) */}
-
-            {/* A button to issue a "water plant" command */}
-            <button onClick={() => issueCommand(plantID, "WATER")}>Water Plant</button>
 
             {/* Charts */}
             {details}
