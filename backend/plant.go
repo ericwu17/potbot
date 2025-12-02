@@ -14,7 +14,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var validLogTypes = []string{"light", "temp", "moisture"}
+var validLogTypes = []string{"light", "temp", "moisture", "humidity"}
 
 func handleVerifyPlantCreds(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" {

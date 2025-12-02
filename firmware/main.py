@@ -113,6 +113,23 @@ def main_loop():
                         method='POST',
                         json={'logType': 'temp', 'logValue': temp_value}
                     )
+
+                    # Read and log humidity
+                    humidity_value = sensors.read_humidity()
+                    make_api_request(
+                        '/plant_log',
+                        method='POST',
+                        json={'logType': 'humidity', 'logValue': humidity_value}
+                    )
+
+                    value_summary = {
+                        "moisture": moisture_value,
+                        "light": light_value,
+                        "temp": temp_value,
+                        "humidity": humidity_value
+                    }
+
+                    print(f"sensor values: {value_summary}")
                     
                 except Exception as e:
                     print(f"Error logging sensor data: {e}")
