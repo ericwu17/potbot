@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
 
 
@@ -101,15 +101,18 @@ export default function PlantDetails({ plantID, plantName }) {
             if (logs.light) logs.light.forEach(entry => allTimes.add(entry.time));
             if (logs.moisture) logs.moisture.forEach(entry => allTimes.add(entry.time));
             if (logs.temp) logs.temp.forEach(entry => allTimes.add(entry.time));
+            if (logs.humidity) logs.humidity.forEach(entry => allTimes.add(entry.time));
             
             // Create a map for each sensor type by timestamp
             const lightMap = {};
             const moistureMap = {};
             const tempMap = {};
+            const humidityMap = {};
             
             if (logs.light) logs.light.forEach(entry => lightMap[entry.time] = entry.val);
             if (logs.moisture) logs.moisture.forEach(entry => moistureMap[entry.time] = entry.val);
             if (logs.temp) logs.temp.forEach(entry => tempMap[entry.time] = entry.val);
+            if (logs.humidity) logs.humidity.forEach(entry => humidityMap[entry.time] = entry.val);
             
             // Build chart data array
             Array.from(allTimes)
@@ -119,6 +122,7 @@ export default function PlantDetails({ plantID, plantName }) {
                     if (lightMap[time] !== undefined) dataPoint.light = lightMap[time];
                     if (moistureMap[time] !== undefined) dataPoint.moisture = moistureMap[time];
                     if (tempMap[time] !== undefined) dataPoint.temp = tempMap[time];
+                    if (humidityMap[time] !== undefined) dataPoint.humidity = humidityMap[time];
                     chartData.push(dataPoint);
                 });
         }
@@ -129,14 +133,14 @@ export default function PlantDetails({ plantID, plantName }) {
                 <div>
                     <h3>Light Intensity</h3>
                     <ResponsiveContainer width="100%" height={300}>
-                        <LineChart data={chartData}>
+                        <ScatterChart data={chartData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="time" />
                             <YAxis label={{ value: 'Light (lux)', angle: -90, position: 'insideLeft' }} />
                             <Tooltip />
                             <Legend />
-                            <Line type="monotone" dataKey="light" stroke="#8884d8" name="Light Intensity" />
-                        </LineChart>
+                            <Scatter name="Light Intensity" dataKey="light" fill="#8884d8" />
+                        </ScatterChart>
                     </ResponsiveContainer>
                 </div>
                 
@@ -144,14 +148,14 @@ export default function PlantDetails({ plantID, plantName }) {
                 <div>
                     <h3>Soil Moisture</h3>
                     <ResponsiveContainer width="100%" height={300}>
-                        <LineChart data={chartData}>
+                        <ScatterChart data={chartData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="time" />
                             <YAxis label={{ value: 'Moisture (%)', angle: -90, position: 'insideLeft' }} />
                             <Tooltip />
                             <Legend />
-                            <Line type="monotone" dataKey="moisture" stroke="#82ca9d" name="Soil Moisture" />
-                        </LineChart>
+                            <Scatter name="Soil Moisture" dataKey="moisture" fill="#82ca9d" />
+                        </ScatterChart>
                     </ResponsiveContainer>
                 </div>
                 
@@ -159,14 +163,29 @@ export default function PlantDetails({ plantID, plantName }) {
                 <div>
                     <h3>Temperature</h3>
                     <ResponsiveContainer width="100%" height={300}>
-                        <LineChart data={chartData}>
+                        <ScatterChart data={chartData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="time" />
                             <YAxis label={{ value: 'Temperature (°F)', angle: -90, position: 'insideLeft' }} />
                             <Tooltip />
                             <Legend />
-                            <Line type="monotone" dataKey="temp" stroke="#ffc658" name="Temperature" />
-                        </LineChart>
+                            <Scatter name="Temperature" dataKey="temp" fill="#ffc658" />
+                        </ScatterChart>
+                    </ResponsiveContainer>
+                </div>
+
+                {/* Humidity Chart */}
+                <div>
+                    <h3>Humidity</h3>
+                    <ResponsiveContainer width="100%" height={300}>
+                        <ScatterChart data={chartData}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="time" />
+                            <YAxis label={{ value: 'Humidity (%)', angle: -90, position: 'insideLeft' }} />
+                            <Tooltip />
+                            <Legend />
+                            <Scatter name="Humidity" dataKey="humidity" fill="#ff7300" />
+                        </ScatterChart>
                     </ResponsiveContainer>
                 </div>
             </div>
@@ -178,14 +197,13 @@ export default function PlantDetails({ plantID, plantName }) {
     return (
         <div>
             <div>Data for {plantName}:</div>
-            <div>
-                TODO: add some toggles and/or inputs here to allow users to customize chart time range...
-            </div>
-            <div>
-                TODO: show some stats about the data (we might want to show the mean or sum?)
-            </div>
+            {/* TODO: add some toggles and/or inputs here to allow users to customize chart time range... */}
+            {/* TODO: show some stats about the data (we might want to show the mean or sum?) */}
+
             {/* A button to issue a "water plant" command */}
             <button onClick={() => issueCommand(plantID, "WATER")}>Water Plant</button>
+
+            {/* Charts */}
             {details}
         </div>
     );
