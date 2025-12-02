@@ -10,6 +10,7 @@ sensor = adafruit_bh1750.BH1750(i2c)
 
 while True:
     print("%.2f Lux" % sensor.lux)
+    print('\n')
     time.sleep(1)
 
     
