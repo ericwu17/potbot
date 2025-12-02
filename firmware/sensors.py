@@ -66,7 +66,8 @@ def read_light():
 def read_temp():
     global BME_sensor
     temp, pres, hum = BME_sensor.read()
-    return temp
+    temp_celsius = temp
+    return 32 + (temp_celsius * 1.8)  #return the value in Fahrenheit
 
 def read_humidity():
     global BME_sensor

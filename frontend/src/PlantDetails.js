@@ -162,7 +162,7 @@ export default function PlantDetails({ plantID, plantName }) {
                         <LineChart data={chartData}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="time" />
-                            <YAxis label={{ value: 'Temperature (°C)', angle: -90, position: 'insideLeft' }} />
+                            <YAxis label={{ value: 'Temperature (°F)', angle: -90, position: 'insideLeft' }} />
                             <Tooltip />
                             <Legend />
                             <Line type="monotone" dataKey="temp" stroke="#ffc658" name="Temperature" />
