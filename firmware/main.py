@@ -64,7 +64,6 @@ def main_loop():
 
 
     GPIO.setmode(GPIO.BCM)
-    GPIO.cleanup()
     camera.initialize_camera()
     command_handler.initialize_command_handler()
     sensors.initialize_sensors()
@@ -145,4 +144,7 @@ def main_loop():
         time.sleep(0.1)
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        GPIO.cleanup()
