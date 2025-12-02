@@ -1,29 +1,15 @@
 import time
-import smbus
 
-BH1750_ADDR = 0x23
-CMD_READ = 0x10
+import board
 
-class BH1750(object):
+import adafruit_bh1750
 
-   def __init__(self):
-       # Rev 2 of Raspberry Pi and all newer use bus 1
-       self.bus = smbus.SMBus(1)
+i2c = board.I2C()  # uses board.SCL and board.SDA
+# i2c = board.STEMMA_I2C()  # For using the built-in STEMMA QT connector on a microcontroller
+sensor = adafruit_bh1750.BH1750(i2c)
 
-   def light(self):
-       data = self.bus.read_i2c_block_data(BH1750_ADDR, CMD_READ)
-       result = (data[1] + (256 * data[0])) / 1.2
-       return format(result,'.0f') 
-         
-if __name__ == "__main__":
-    try:
-        obj = BH1750()
-        print('Light: ' + obj.light() + ' Lux')
-    except FileNotFoundError:
-        print('ERROR: Please enable I2C.')
-    except OSError:
-        print('ERROR: I2C device not found. Please check BH1750 wiring.')
-    except:
-        print('ERROR: General unknown error')
+while True:
+    print("%.2f Lux" % sensor.lux)
+    time.sleep(1)
 
     
