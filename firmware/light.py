@@ -28,17 +28,14 @@
 #     except:
 #         print('ERROR: General unknown error')
 
-import smbus, time
+import smbus
 
 bus = smbus.SMBus(1)
 addr = 0x23
 
 try:
-    bus.write_byte(addr, 0x00)   # power down
-    bus.write_byte(addr, 0x07)   # reset
-    bus.write_byte(addr, 0x10)   # high res
-    time.sleep(0.2)
-    data = bus.read_i2c_block_data(addr, 0x00, 2)
-    print(data)
+    data = bus.read_byte(addr)
+    print("read_byte:", data)
 except Exception as e:
     print("ERROR:", e)
+
