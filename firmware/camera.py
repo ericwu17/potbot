@@ -9,7 +9,7 @@ from potbot_requests import make_api_request
 cat_cascade = None
 picam2 = None
 last_cat_detected_time = 0
-CAT_DETECTION_INTERVAL = 300  # seconds
+CAT_DETECTION_INTERVAL = 10  # seconds
 
 def initialize_camera():
     global cat_cascade
