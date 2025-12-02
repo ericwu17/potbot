@@ -1,13 +1,19 @@
 import config
+from utils import MOTOR_PIN
+
+WATERING_DURATION_SECONDS = 2
 
 def initialize_command_handler():
     if config.ENABLE_RECEIVING_COMMANDS:
-        # nothing to do for now. Later, we will be setting some GPIO as an output.
-        pass
+        GPIO.setup(MOTOR_PIN, GPIO.OUT)
+        GPIO.output(MOTOR_PIN, GPIO.LOW)
 
 def handle_command(command):
     if command == "WATER":
-        # TODO: activate the pump.
-        print("Handling command: WATER. Please pretend the pump is activated.")
+        print("Handling command: WATER.")
+        GPIO.output(MOTOR_PIN, GPIO.HIGH)
+        time.sleep(WATERING_DURATION_SECONDS)
+        GPIO.output(MOTOR_PIN, GPIO.LOW)
+        print("Done handling command: WATER.")
     else:
         print(f"Warning: Unknown command received: {command}")
