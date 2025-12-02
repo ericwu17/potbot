@@ -18,6 +18,7 @@ class BH1750(object):
          
 if __name__ == "__main__":
     try:
+        
         obj = BH1750()
         print('Light: ' + obj.light() + ' Lux')
     except FileNotFoundError:
