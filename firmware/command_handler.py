@@ -1,4 +1,6 @@
 import config
+import time
+import RPi.GPIO as GPIO
 from utils import MOTOR_PIN
 
 WATERING_DURATION_SECONDS = 2

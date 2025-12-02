@@ -64,6 +64,7 @@ def main_loop():
 
 
     GPIO.setmode(GPIO.BCM)
+    GPIO.cleanup()
     camera.initialize_camera()
     command_handler.initialize_command_handler()
     sensors.initialize_sensors()
