@@ -104,3 +104,14 @@ mysql> desc users;
 
 ```
 
+To back up the database:
+
+```bash
+mysqldump -u [uname] -p [db_name] > db_backup.sql
+```
+
+To recover from a sql dump file:
+
+```bash
+mysql -u [uname] -p [db_name] < db_backup.sql
+```
