@@ -4,9 +4,7 @@ import sys
 from potbot_requests import make_api_request
 
 # declaring all pin out constants here
-# imu
 SOIL_PIN = 21
-# motor output
 MOTOR_PIN = 16
 
 #temperature/pressure/humidity (BCM MODE)
