@@ -125,6 +125,12 @@ export default function PlantDetails({ plantID, plantName }) {
                     if (humidityMap[time] !== undefined) dataPoint.humidity = humidityMap[time];
                     chartData.push(dataPoint);
                 });
+
+            // convert times in chartData from UTC strings to local time
+            chartData.forEach(entry => {
+                const localDate = new Date(entry.time);
+                entry.time = localDate.toLocaleString();
+            });
         }
         
         details = (
