@@ -81,7 +81,8 @@ def convert_image_to_base64(image):
     import numpy as np
 
     # Encode image as JPEG
-    _, buffer = cv2.imencode('.jpg', image)
+    image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    _, buffer = cv2.imencode('.jpg', image_rgb)
     
     # Convert to base64
     jpg_as_text = base64.b64encode(buffer).decode('utf-8')
