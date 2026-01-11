@@ -61,6 +61,7 @@ export function Homepage( {user} ) {
             <h3>Welcome. This is a blank page, since you don't have any plants yet.</h3>
         </>
         )}
+        <div style={{ marginBottom: 16 }}></div>
         <p>You're logged in as: {user.username}</p>
     </>
     );
