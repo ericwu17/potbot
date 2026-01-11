@@ -132,3 +132,29 @@ li{ margin-bottom:8px }
 
 /* Helper: low-contrast card for empty states */
 .empty{ background:linear-gradient(180deg, #fff 0%, #fbfdff 100%); padding:28px; border-radius:8px; text-align:center; color:var(--muted) }
+
+/* Plant tiles on homepage */
+.plant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 18px;
+  margin-top: 12px;
+}
+.plant-tile {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:18px;
+  background:var(--card);
+  border-radius:12px;
+  box-shadow: var(--shadow);
+  text-align:center;
+  text-decoration:none;
+  color: inherit;
+}
+.plant-tile:hover { transform: translateY(-4px); box-shadow: 0 10px 26px rgba(17,24,39,0.08); transition: all 160ms ease; }
+.plant-icon { font-size:48px; }
+.plant-name{ font-weight:600; margin-top:6px; }
+.plant-type{ color:var(--muted); font-size:0.9rem; }

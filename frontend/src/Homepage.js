@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 
+
+const PLANT_EMOJIS = {
+    "basil" : "🌿",
+    "succulent": "🌵",
+    "tomato": "🍅",
+};
 
 export function Homepage( {user} ) {
     const [plants, setPlants] = useState(null);
@@ -25,21 +30,31 @@ export function Homepage( {user} ) {
             })
     }, [user, location.pathname])
     
+    function PlantIcon ( {plant}) {
+        let plantID = plant.plantID;
+        let plantName = plant.plantName;
+        let type = plant.type;
+
+        let emoji = PLANT_EMOJIS[type] || '😀';
+
+        return (
+            <button key={plantID || i} className="plant-tile" onClick={() => window.location.href = `/plants/${plantID}`}>
+                <div className="plant-icon" aria-hidden="true">{emoji}</div>
+                <div className="plant-name">{plantName}</div>
+                <div className="plant-type small muted">{type}</div>
+            </button>
+        );
+    }
 
     return (
     <>
         {plants && plants.length > 0 ? (
         <div>
             <h3>Your plants</h3>
-            <p>To do: implement this page as a list of icons, and also show the "last connected" time of each plant.</p>
-            <ul>
-            {plants.map((p, i) => (
-                <li key={i}>
-                {p.plantName} of type: {p.type}
-                <Link style={{ marginLeft: 12 }} to={{ pathname: `/plants/${p.plantID}` }} state={{ plantName: p.plantName }}>Details</Link>
-                </li>
-            ))}
-            </ul>
+            <p>Click a plant to view details.</p>
+            <div className="plant-grid">
+            {plants.map(p => <PlantIcon plant={p} />)}
+            </div>
         </div>
         ) : (
         <>
