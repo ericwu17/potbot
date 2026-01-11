@@ -6,15 +6,16 @@ TSL2591_ADDRESS = 0x29
 COMMAND_BIT = 0xA0
 ENABLE_REG = 0x00
 CONTROL_REG = 0x01
-C0DATAL = 0x14
-C0DATAH = 0x15
-C1DATAL = 0x16
-C1DATAH = 0x17
+
+C0DATAL = 0x14  # Channel 0 low byte
+C0DATAH = 0x15  # Channel 0 high byte
+C1DATAL = 0x16  # Channel 1 low byte
+C1DATAH = 0x17  # Channel 1 high byte
 
 ENABLE_POWERON = 0x01
 ENABLE_AEN = 0x02
 
-# Integration time options (can be adjusted)
+# Integration time options
 INTEGRATION_100MS = 0x00
 INTEGRATION_200MS = 0x01
 INTEGRATION_300MS = 0x02
@@ -46,23 +47,23 @@ class TSL2591:
         self.i2c_device.write([COMMAND_BIT | CONTROL_REG, self.gain | self.integration_time])
         time.sleep(0.1)
 
-    def _read16(self, low_reg, high_reg):
-        low = self._read_register(low_reg)
-        high = self._read_register(high_reg)
-        return (high << 8) | low
-
-    def _read_register(self, reg):
-        buf = [reg]
-        self.i2c_device.readinto(buf)
-        return buf[0]
+    def _read16(self, low_reg):
+        """
+        Reads 16-bit little-endian value from sensor starting at low_reg
+        """
+        # Read 2 bytes (low, high)
+        data = self.i2c_device.i2c.bus.read_i2c_block_data(self.i2c_device.address, COMMAND_BIT | low_reg, 2)
+        return (data[1] << 8) | data[0]
 
     @property
     def full_spectrum(self):
-        return self._read16(C0DATAL, C0DATAH)
+        # C0 = full spectrum (visible + IR)
+        return self._read16(C0DATAL)
 
     @property
     def infrared(self):
-        return self._read16(C1DATAL, C1DATAH)
+        # C1 = infrared
+        return self._read16(C1DATAL)
 
     @property
     def visible(self):
@@ -70,14 +71,14 @@ class TSL2591:
 
     @property
     def lux(self):
-        # Convert to lux using TSL2591 formula
         c0 = float(self.full_spectrum)
         c1 = float(self.infrared)
 
         if c0 == 0:
             return 0.0
 
-        atime_ms = (self.integration_time + 1) * 100  # approximate
+        # Scale counts based on integration and gain
+        atime_ms = (self.integration_time + 1) * 100
         again = 1.0
         if self.gain == GAIN_LOW:
             again = 1.0
@@ -88,15 +89,12 @@ class TSL2591:
         elif self.gain == GAIN_MAX:
             again = 9876.0
 
-        # Scale counts
         c0_scaled = c0 * (100.0 / atime_ms) / again
         c1_scaled = c1 * (100.0 / atime_ms) / again
 
-        ratio = 0
-        if c0_scaled != 0:
-            ratio = c1_scaled / c0_scaled
+        ratio = c1_scaled / c0_scaled
 
-        # Coefficients from TSL2591 datasheet
+        # Lux calculation from datasheet
         if ratio <= 0.5:
             lux = (0.0304 * c0_scaled) - (0.062 * c0_scaled * (ratio ** 1.4))
         elif ratio <= 0.61:
