@@ -6,6 +6,7 @@ import busio
 import adafruit_tsl2591
 
 import Adafruit_ADS1x15
+import board
 import time
 import math
 
