@@ -12,9 +12,9 @@ function Navbar({ user, onLogout }) {
         <Link to="/">potbot</Link>
       </div>
       <div>
-        <span style={{ marginRight: 12 }}></span>
+        <span style={{ marginRight: 22 }}></span>
         <Link to="/add">Add a new plant</Link>
-        <span style={{ marginRight: 12 }}></span>
+        <span style={{ marginRight: 22 }}></span>
         <a href="#" onClick={(e) => { e.preventDefault(); onLogout() }}>Logout</a>
       </div>
     </div>
