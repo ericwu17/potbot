@@ -2,17 +2,17 @@ import React, { useEffect, useState } from 'react'
 import Landing from './Landing'
 import AddPlant from './AddPlant'
 import PlantDetails from './PlantDetails'
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 
-
-function Navbar({ user, onLogout, onNavigate }) {
+function Navbar({ user, onLogout }) {
   return (
     <div className="nav">
       <div>
-        <a href="#" onClick={(e) => { e.preventDefault(); onNavigate && onNavigate('home') }}>potbot</a>
+        <Link to="/">potbot</Link>
       </div>
       <div>
         <span style={{ marginRight: 12 }}></span>
-        <a href="#" onClick={(e) => { e.preventDefault(); onNavigate && onNavigate('add') }}>Add a new plant</a>
+        <Link to="/add">Add a new plant</Link>
         <span style={{ marginRight: 12 }}></span>
         <a href="#" onClick={(e) => { e.preventDefault(); onLogout() }}>Logout</a>
       </div>
@@ -24,9 +24,10 @@ function App() {
   // user state and a wrapper setter that persists to localStorage
   const [user, setUserState] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [view, setView] = useState('home')
   const [plants, setPlants] = useState(null)
-  const [selectedPlant, setSelectedPlant] = useState(null)
+
+  const navigate = useNavigate()
+  const location = useLocation()
 
   function setUser(u) {
     // update React state and persist minimal user info locally
@@ -73,13 +74,13 @@ function App() {
       .finally(() => setLoading(false))
   }, [])
 
-  // fetch plants when we have a logged-in user and are on the home view
+  // fetch plants when we have a logged-in user and are on the home route
   useEffect(() => {
     if (!user) {
       setPlants(null)
       return
     }
-    if (view !== 'home') return
+    if (location.pathname !== '/') return
 
     fetch('/api/get_all_my_plants', { credentials: 'include' })
       .then(res => {
@@ -91,72 +92,56 @@ function App() {
         console.warn('could not fetch plants', err)
         setPlants([])
       })
-  }, [user, view])
+  }, [user, location.pathname])
 
   async function logout() {
     await fetch('/api/logout', { method: 'POST', credentials: 'include' })
     setUser(null)
-    setView('home')
-  }
-
-  function navigate(target) {
-    setView(target)
+    navigate('/')
   }
 
   if (loading) return <div className="container">Loading...</div>
 
   if (!user) return <Landing setUser={setUser} />
 
-
-  // Render plant details view
-  if (view === 'details') {
-    return (
-      <div style={{ height: '100%' }}>
-        <Navbar user={user} onLogout={logout} onNavigate={navigate} />
-        <div className="container">
-          {/* <button onClick={() => { setView('home'); setSelectedPlant(null) }}>Back to home</button> */}
-          {selectedPlant ? (
-            <PlantDetails plantID={selectedPlant.plantID} plantName={selectedPlant.plantName} />
-          ) : (
-            <p>No plant selected.</p>
-          )}
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div style={{ height: '100%' }}>
-      <Navbar user={user} onLogout={logout} onNavigate={navigate} />
+      <Navbar user={user} onLogout={logout} />
       <div className="container">
-        {view === 'add' ? (
-          <AddPlant onDone={() => setView('home')} />
-        ) : (
-          <>
-            {plants && plants.length > 0 ? (
-              <div>
-                <h3>Your plants</h3>
-                <p>To do: implement this page as a list of icons, and also show the "last connected" time of each plant.</p>
-                <ul>
-                  {plants.map((p, i) => (
-                    <li key={i}>
-                      {p.plantName} of type: {p.type}
-                      <button style={{ marginLeft: 12 }} onClick={() => { setSelectedPlant(p); setView('details') }}>Details</button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <>
-                <h3>Welcome. This is a blank page, since you don't have any plants yet.</h3>
-              </>
-            )}
-            <p>You're logged in as: {user.username}</p>
-          </>
-        )}
+        <Routes>
+          <Route path="/" element={(
+            <>
+              {plants && plants.length > 0 ? (
+                <div>
+                  <h3>Your plants</h3>
+                  <p>To do: implement this page as a list of icons, and also show the "last connected" time of each plant.</p>
+                  <ul>
+                    {plants.map((p, i) => (
+                      <li key={i}>
+                        {p.plantName} of type: {p.type}
+                        <Link style={{ marginLeft: 12 }} to={{ pathname: `/plants/${p.plantID}` }} state={{ plantName: p.plantName }}>Details</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <>
+                  <h3>Welcome. This is a blank page, since you don't have any plants yet.</h3>
+                </>
+              )}
+              <p>You're logged in as: {user.username}</p>
+            </>
+          )} />
+
+          <Route path="/add" element={<AddPlant onDone={() => navigate('/')} />} />
+
+          <Route path="/plants/:plantID" element={<PlantDetails />} />
+
+          <Route path="*" element={<div>Not found</div>} />
+        </Routes>
       </div>
     </div>
   )
 }
 
-  export default App
+export default App

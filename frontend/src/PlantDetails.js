@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
-
+import { useParams, useLocation } from 'react-router-dom'
 
 
 // PlantDetails component
 // Props: plantID, plantName
-
 
 
 function formatISODate(date) {
@@ -13,10 +12,15 @@ function formatISODate(date) {
     return date.toISOString().slice(0, 10)
 }
 
-export default function PlantDetails({ plantID, plantName }) {
+export default function PlantDetails() {
+    const params = useParams()
+    const loc = useLocation()
+    const resolvedPlantID = params.plantID
+    const resolvedPlantName = (loc.state && loc.state.plantName) || ''
+
     const now = new Date()
     const defaultEnd = now.toISOString()
-    const defaultStartDate = new Date(now.getTime() - 21 * 24 * 60 * 60 * 1000)
+    const defaultStartDate = new Date(now.getTime() - 200 * 24 * 60 * 60 * 1000)   // 200 Days
     const defaultStart = defaultStartDate.toISOString()
 
     const [startDate, setStartDate] = useState(defaultStart)
@@ -26,7 +30,7 @@ export default function PlantDetails({ plantID, plantName }) {
     const [logs, setLogs] = useState(null)
 
     useEffect(() => {
-        if (!plantID) {
+        if (!resolvedPlantID) {
             setError('Missing plant id')
             return
         }
@@ -40,7 +44,7 @@ export default function PlantDetails({ plantID, plantName }) {
             },
             credentials: 'include',
             body: JSON.stringify({
-                plantID,
+                plantID: resolvedPlantID,
                 startDate: new Date(startDate).toISOString(),
                 endDate: new Date(endDate).toISOString(),
             })
@@ -58,7 +62,7 @@ export default function PlantDetails({ plantID, plantName }) {
                 setLogs(null)
             })
             .finally(() => setLoading(false))
-    }, [plantID, startDate, endDate])
+    }, [resolvedPlantID, startDate, endDate])
 
     function issueCommand(plantID, command) {
         fetch('/api/issue_command', {
@@ -74,11 +78,11 @@ export default function PlantDetails({ plantID, plantName }) {
         })
             .then(res => {
                 if (!res.ok) throw new Error('failed to issue command')
-                alert(`Command "${command}" issued to plant ${plantID} with name ${plantName}`)
+                alert(`Command "${command}" issued to plant ${plantID} with name ${resolvedPlantName}`)
             })
             .catch(err => {
                 console.warn(err)
-                alert(`Could not issue command "${command}" to plant ${plantID} with name ${plantName}`)
+                alert(`Could not issue command "${command}" to plant ${plantID} with name ${resolvedPlantName}`)
             })
     }
 
@@ -203,9 +207,9 @@ export default function PlantDetails({ plantID, plantName }) {
     return (
         <div>
             {/* A button to issue a "water plant" command */}
-            <button onClick={() => issueCommand(plantID, "WATER")}>Water {plantName}</button>
+            <button onClick={() => issueCommand(resolvedPlantID, "WATER")}>Water {resolvedPlantName}</button>
 
-            <div>Data for {plantName}:</div>
+            <div>Data for {resolvedPlantName}:</div>
 
             {/* TODO: add some toggles and/or inputs here to allow users to customize chart time range... */}
             {/* TODO: show some stats about the data (we might want to show the mean or sum?) */}
