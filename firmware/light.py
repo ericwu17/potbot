@@ -17,7 +17,7 @@ print("TSL2591 initialized on Raspberry Pi 4")
 
 while True:
     try:
-        print(f"Lux: {sensor.lux:.2f}")
+        print("Lux:", sensor.lux)
         print(f"Visible: {sensor.visible}")
         print(f"Infrared: {sensor.infrared}")
         print(f"Full Spectrum: {sensor.full_spectrum}")
