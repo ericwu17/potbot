@@ -1,14 +1,17 @@
-class MockTSL2591:
-    @property
-    def lux(self): return 123.45
-    @property
-    def visible(self): return 200
-    @property
-    def infrared(self): return 50
-    @property
-    def full_spectrum(self): return 250
+import time
+import board
+import busio
+import adafruit_tsl2591
 
-sensor = MockTSL2591()
-print(sensor.lux)
+i2c = busio.I2C(board.SCL, board.SDA)
+sensor = adafruit_tsl2591.TSL2591(i2c)
+
+while True:
+    print("Lux:", sensor.lux)
+    print("Visible:", sensor.visible)
+    print("Infrared:", sensor.infrared)
+    print("Full Spectrum:", sensor.full_spectrum)
+    print("-" * 30)
+    time.sleep(1)
 
 
