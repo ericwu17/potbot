@@ -75,9 +75,6 @@ def read_water_tank(): #checks to see if water tank is empty
         return 1  # water detected
 
 def read_light():
-    # TODO: implement actual sensor logic
-
-    # for now, return a random number
     return light_sensor.lux
 
 def read_temp():
