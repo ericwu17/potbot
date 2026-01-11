@@ -34,7 +34,7 @@ export default function PlantDetails() {
     const [latestHumidity, setLatestHumidity] = useState(null);
     const [latestLight, setLatestLight] = useState(null);
 
-    console.log(latestMoisture, latestTemp, latestHumidity, latestLight);
+
 
     useEffect(() => {
         if (!resolvedPlantID) {
@@ -284,6 +284,47 @@ export default function PlantDetails() {
         <div>
             {/* A button to issue a "water plant" command */}
             <button onClick={() => issueCommand(resolvedPlantID, "WATER")}>Water {resolvedPlantName}</button>
+
+            {/* Latest sensor quick-bars (show if value not null) */}
+            {(latestLight !== null || latestMoisture !== null || latestTemp !== null || latestHumidity !== null) && (
+                <div style={{ display: 'flex', gap: '16px', marginTop: '12px', flexWrap: 'wrap' }}>
+                    {latestLight !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Light</strong> — {latestLight} lux</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.round((latestLight / 1000) * 100))}%`, height: '100%', background: '#8884d8' }} />
+                            </div>
+                        </div>
+                    )}
+
+                    {latestMoisture !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Moisture</strong> — {latestMoisture}%</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.round(latestMoisture))}%`, height: '100%', background: '#82ca9d' }} />
+                            </div>
+                        </div>
+                    )}
+
+                    {latestTemp !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Temperature</strong> — {latestTemp} °F</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.max(0, Math.round(((latestTemp - 30) / 70) * 100)))}%`, height: '100%', background: '#ffc658' }} />
+                            </div>
+                        </div>
+                    )}
+
+                    {latestHumidity !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Humidity</strong> — {latestHumidity}%</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.round(latestHumidity))}%`, height: '100%', background: '#ff7300' }} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div>
                 <h1>
