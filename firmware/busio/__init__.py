@@ -2,13 +2,19 @@
 import smbus
 
 class I2C:
-    def __init__(self, scl, sda):
-        self.bus = smbus.SMBus(1)  # Raspberry Pi I2C bus 1
+    def __init__(self, scl=None, sda=None):
+        self.bus = smbus.SMBus(1)  # Use I2C bus 1
 
     def writeto(self, address, buffer, stop=True):
-        self.bus.write_i2c_block_data(address, buffer[0], buffer[1:])
+        # first byte is register, rest is data
+        reg = buffer[0]
+        data = buffer[1:]
+        self.bus.write_i2c_block_data(address, reg, data)
 
     def readfrom_into(self, address, buffer, stop=True):
-        read_data = self.bus.read_i2c_block_data(address, 0, len(buffer))
+        # buffer[0] should contain register to read
+        reg = buffer[0]
+        n = len(buffer)
+        data = self.bus.read_i2c_block_data(address, reg, n)
         for i in range(len(buffer)):
-            buffer[i] = read_data[i]
+            buffer[i] = data[i]
