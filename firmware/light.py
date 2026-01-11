@@ -1,41 +1,31 @@
-# #!/usr/bin/python3
-# import time
-# import smbus
+import time
+import board
+import busio
+import adafruit_tsl2591
 
-# BH1750_ADDR = 0x23
-# CMD_READ = 0x10
+# Initialize I2C (Pi 4 uses bus 1)
+i2c = busio.I2C(board.SCL, board.SDA)
 
-# class BH1750(object):
+# Initialize sensor
+sensor = adafruit_tsl2591.TSL2591(i2c)
 
-#    def __init__(self):
-#        # Rev 2 of Raspberry Pi and all newer use bus 1
-#        self.bus = smbus.SMBus(1)
+# Recommended defaults
+sensor.gain = adafruit_tsl2591.GAIN_MED
+sensor.integration_time = adafruit_tsl2591.INTEGRATIONTIME_100MS
 
-#    def light(self):
-#        data = self.bus.read_i2c_block_data(BH1750_ADDR, CMD_READ)
-#        result = (data[1] + (256 * data[0])) / 1.2
-#        return format(result,'.0f') 
-         
-# if __name__ == "__main__":
-#     try:
-        
-#         obj = BH1750()
-#         print('Light: ' + obj.light() + ' Lux')
-#     except FileNotFoundError:
-#         print('ERROR: Please enable I2C.')
-#     except OSError:
-#         print('ERROR: I2C device not found. Please check BH1750 wiring.')
-#     except:
-#         print('ERROR: General unknown error')
+print("TSL2591 initialized on Raspberry Pi 4")
 
-import smbus
+while True:
+    try:
+        print(f"Lux: {sensor.lux:.2f}")
+        print(f"Visible: {sensor.visible}")
+        print(f"Infrared: {sensor.infrared}")
+        print(f"Full Spectrum: {sensor.full_spectrum}")
+        print("-" * 35)
+    except TypeError:
+        # Happens if sensor is saturated
+        print("Sensor saturated — reduce gain or integration time")
 
-bus = smbus.SMBus(1)
-addr = 0x23
+    time.sleep(1)
 
-try:
-    data = bus.read_byte(addr)
-    print("read_byte:", data)
-except Exception as e:
-    print("ERROR:", e)
 
