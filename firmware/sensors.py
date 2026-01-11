@@ -13,10 +13,6 @@ import math
 import utils
 import config
 
-i2c = busio.I2C(board.SCL, board.SDA)
-sensor = adafruit_tsl2591.TSL2591(i2c)
-
-
 IMU_sensor = None
 BME_sensor = None
 adc = None
@@ -34,7 +30,7 @@ def initialize_sensors():
         IMU_sensor = mpu6050(utils.IMU_ADDR)
         adc = Adafruit_ADS1x15.ADS1115(busnum=1)
         i2c = busio.I2C(board.SCL, board.SDA)
-        sensor = adafruit_tsl2591.TSL2591(i2c)
+        light_sensor = adafruit_tsl2591.TSL2591(i2c)
     if config.ENABLE_SENSOR_LOGGING:
         GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
         BME_sensor = BME280(address=utils.TEMP_ADDR)
