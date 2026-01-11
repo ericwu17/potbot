@@ -1,0 +1,111 @@
+M = soil moisture (%)
+T = temperature (°C)
+H = humidity (%)
+L = light (lux)
+Δt = hours since last watering
+Ls​=min(L/L​ref,1), Lref = 30,000 lux (bright indirect/ indoor grow light), Ls [0,1]
+
+-----
+
+
+Succulent
+  -naturally store water and prefer the soil to completely dry out between waterings
+  -light: Bright (some direct sun)
+  -light is not used to trigger watering bc they don't really care about light
+  -temp: 60–80 °F (15–27 °C)
+  -humidity: Low–medium (dry air is okay)
+​​WATER IF: M < 15 AND Δt > 72 AND T > 15 AND H < 65
+
+15% moisture ≈ fully dry soil (succulents store water internally)
+72 h delay prevents accidental overwatering
+15 °C minimum avoids cold-wet root rot
+65% humidity cap prevents watering when evaporation is slow
+Light excluded because succulents do not increase water uptake with light
+
+-----
+
+
+Orchird
+  -should dry out between waterings but not stay  dry too long; they also benefit from humidity in the air
+  -light: bright, indirect
+  -humidity: ~40–70% is good
+  -water only after potting media dries, as orchids are prone to root rot if wet constantly
+  -Mbase = 30
+  -Morchid​ = 30 + 5Ls ​+ 0.1(50−H)
+WATER IF: M < Morchid AND Δt > 96 AND T > 16
+
+30% base = dry bark/media
++5 Lₛ accounts for faster drying under brighter light
+Humidity term accounts for aerial root water absorption
+96 hr time lock enforces dry periods
+16 °C minimum prevents cold-water damage
+
+-----
+
+Basil
+  -basil needs consistent soil moisture; it should not dry out completely
+  -light: 6–8 h/day ideal
+  -temp: ~70–85 °F (21–29 °C)
+  -humidity: Moderate (~40–70%)
+  -light-hungry and water-hungry
+  WDI = T/29 ​+ Ls​ + (1 - H/70​)
+      -Water Demand Index
+  Mbasil = 50 + 6(WDI - 1)
+  50 <= Mbasil <= 65
+WATER IF: M < Mbasil AND M < 70
+
+
+Indoor basil wilts below ~50% moisture
+Typical indoor basil evapotranspiration increases by ~5–8% per day under hot, bright, dry conditions.
+Chose 6% as a median realistic response.
+T/29: Normalized temperature. 29°C ≈ upper ideal growth temperature for basil (sources: greenhouse guidelines, Penn State Extension).
+L_s: Normalized light (lux / 30,000). Bright indoor sunlight increases transpiration.
+1 − H/70: Normalized dryness of air. Low humidity → faster water loss.
+50% lower bound: prevents wilting (from base moisture evidence).
+65% upper bound: above this, potting mix remains saturated → root rot risk.
+M < Mbasil: plant wants water (dynamic threshold)
+M < 70: soil is already wet -> don’t water
+
+-----
+
+
+CODE:
+
+float Ls = min(L / 30000.0, 1.0);
+
+//succulent
+if (M < 15 &&
+    hoursSinceWater > 72 &&
+    T > 15 &&
+    H < 65) {
+
+    water();
+}
+
+//orchid
+float Morchid = 30 + 5 * Ls + 0.1 * (50 - H);
+
+if (M < Morchid &&
+    hoursSinceWater > 96 &&
+    T > 16) {
+
+    water();
+}
+
+//basil
+float WDI = (T / 29.0) + Ls + (1.0 - H / 70.0);
+float Mbasil = 50 + 6 * (WDI - 1);
+
+// Clamp Mbasil between 50 and 65
+if (Mbasil < 50) Mbasil = 50;
+if (Mbasil > 65) Mbasil = 65;
+
+if (M < Mbasil && M < 70) {
+    water();
+}
+
+
+
+
+
+
