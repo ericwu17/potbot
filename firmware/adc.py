@@ -43,5 +43,7 @@ while True:
 
     # Print the ADC values.
     print("adc value: ", value, '\n')
+    # fully dry sensor is 21760 
+    # submereged in cup of water is 7960
     # Pause for half a second.
     time.sleep(0.5)

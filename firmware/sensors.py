@@ -2,6 +2,8 @@ import random
 import RPi.GPIO as GPIO
 from mpu6050 import mpu6050
 from bme280 import BME280
+
+import Adafruit_ADS1x15
 import time
 import math
 
@@ -11,13 +13,18 @@ import config
 
 IMU_sensor = None
 BME_sensor = None
+adc = None
+ADC_GAIN = 1
 
 def initialize_sensors():
     global IMU_sensor
     global BME_sensor
+    global adc
+
 
     if config.ENABLE_SENSOR_LOGGING or config.ENABLE_FALL_NOTIFICATIONS:
         IMU_sensor = mpu6050(utils.IMU_ADDR)
+        adc = Adafruit_ADS1x15.ADS1115(busnum=1)
     if config.ENABLE_SENSOR_LOGGING:
         GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
         BME_sensor = BME280(address=utils.TEMP_ADDR)
@@ -43,8 +50,12 @@ def get_tilt_angle_deg(accel):
     angle_rad = math.acos(cos_theta)
     angle_deg = math.degrees(angle_rad)
     return angle_deg
-
 def read_moisture():
+    return adc.read_adc(0, gain=ADC_GAIN)
+
+
+
+def read_water_tank(): #checks to see if water tank is empty
     PIN = utils.SOIL_PIN
 
     # Set pin as input with pull-down resistor (adjust if needed)
