@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
-
+import { useParams, useLocation } from 'react-router-dom'
 
 
 // PlantDetails component
 // Props: plantID, plantName
-
 
 
 function formatISODate(date) {
@@ -13,10 +12,15 @@ function formatISODate(date) {
     return date.toISOString().slice(0, 10)
 }
 
-export default function PlantDetails({ plantID, plantName }) {
+export default function PlantDetails() {
+    const params = useParams()
+    const loc = useLocation()
+    const resolvedPlantID = params.plantID
+    const resolvedPlantName = (loc.state && loc.state.plantName) || ''
+
     const now = new Date()
     const defaultEnd = now.toISOString()
-    const defaultStartDate = new Date(now.getTime() - 21 * 24 * 60 * 60 * 1000)
+    const defaultStartDate = new Date(now.getTime() - 200 * 24 * 60 * 60 * 1000)   // 200 Days
     const defaultStart = defaultStartDate.toISOString()
 
     const [startDate, setStartDate] = useState(defaultStart)
@@ -25,8 +29,15 @@ export default function PlantDetails({ plantID, plantName }) {
     const [error, setError] = useState(null)
     const [logs, setLogs] = useState(null)
 
+    const [latestMoisture, setLatestMoisture] = useState(null);
+    const [latestTemp, setLatestTemp] = useState(null);
+    const [latestHumidity, setLatestHumidity] = useState(null);
+    const [latestLight, setLatestLight] = useState(null);
+
+
+
     useEffect(() => {
-        if (!plantID) {
+        if (!resolvedPlantID) {
             setError('Missing plant id')
             return
         }
@@ -40,7 +51,7 @@ export default function PlantDetails({ plantID, plantName }) {
             },
             credentials: 'include',
             body: JSON.stringify({
-                plantID,
+                plantID: resolvedPlantID,
                 startDate: new Date(startDate).toISOString(),
                 endDate: new Date(endDate).toISOString(),
             })
@@ -58,7 +69,7 @@ export default function PlantDetails({ plantID, plantName }) {
                 setLogs(null)
             })
             .finally(() => setLoading(false))
-    }, [plantID, startDate, endDate])
+    }, [resolvedPlantID, startDate, endDate])
 
     function issueCommand(plantID, command) {
         fetch('/api/issue_command', {
@@ -74,14 +85,83 @@ export default function PlantDetails({ plantID, plantName }) {
         })
             .then(res => {
                 if (!res.ok) throw new Error('failed to issue command')
-                alert(`Command "${command}" issued to plant ${plantID} with name ${plantName}`)
+                alert(`Command "${command}" issued to plant ${plantID} with name ${resolvedPlantName}`)
             })
             .catch(err => {
                 console.warn(err)
-                alert(`Could not issue command "${command}" to plant ${plantID} with name ${plantName}`)
+                alert(`Could not issue command "${command}" to plant ${plantID} with name ${resolvedPlantName}`)
             })
     }
 
+    // Get latest light
+    useEffect(() => {
+        if (!logs || !logs.light) {
+            return;
+        }
+        const lightMap = {};
+        logs.light.forEach(entry => (lightMap[entry.time] = entry.val));
+        const times = Object.keys(lightMap).sort();
+        const sortedLightTimes = Object.keys(lightMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedLightTimes[sortedLightTimes.length - 1];
+            setLatestLight(lightMap[latestTime]);
+        } else {
+            setLatestLight(null);
+        }
+    }, [logs]);
+
+    // Get latest moisture
+    useEffect(() => {
+        if (!logs || !logs.moisture) {
+            return;
+        }
+        const moistureMap = {};
+        logs.moisture.forEach(entry => (moistureMap[entry.time] = entry.val));
+        const times = Object.keys(moistureMap).sort();
+        const sortedMoistureTimes = Object.keys(moistureMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedMoistureTimes[sortedMoistureTimes.length - 1];
+            setLatestMoisture(moistureMap[latestTime]);
+        } else {
+            setLatestMoisture(null);
+        }
+    }, [logs]);
+
+    // Get latest temperature
+    useEffect(() => {
+        if (!logs || !logs.temp) {
+            return;
+        }
+        const tempMap = {};
+        logs.temp.forEach(entry => (tempMap[entry.time] = entry.val));
+        const times = Object.keys(tempMap).sort();
+        const sortedTempTimes = Object.keys(tempMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedTempTimes[sortedTempTimes.length - 1];
+            setLatestTemp(tempMap[latestTime]);
+        } else {
+            setLatestTemp(null);
+        }
+    }, [logs]);
+
+    // Get latest humidity
+    useEffect(() => {
+        if (!logs || !logs.humidity) {
+            return;
+        }
+        const humidityMap = {};
+        logs.humidity.forEach(entry => (humidityMap[entry.time] = entry.val));
+        const times = Object.keys(humidityMap).sort();
+        const sortedHumidityTimes = Object.keys(humidityMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedHumidityTimes[sortedHumidityTimes.length - 1];
+            setLatestHumidity(humidityMap[latestTime]);
+        } else {
+            setLatestHumidity(null);
+        }
+    }, [logs]);
+
+    
 
     var details = null;
 
@@ -203,9 +283,54 @@ export default function PlantDetails({ plantID, plantName }) {
     return (
         <div>
             {/* A button to issue a "water plant" command */}
-            <button onClick={() => issueCommand(plantID, "WATER")}>Water {plantName}</button>
+            <button onClick={() => issueCommand(resolvedPlantID, "WATER")}>Water {resolvedPlantName}</button>
 
-            <div>Data for {plantName}:</div>
+            {/* Latest sensor quick-bars (show if value not null) */}
+            {(latestLight !== null || latestMoisture !== null || latestTemp !== null || latestHumidity !== null) && (
+                <div style={{ display: 'flex', gap: '16px', marginTop: '12px', flexWrap: 'wrap' }}>
+                    {latestLight !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Light</strong> — {latestLight} lux</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.round((latestLight / 1000) * 100))}%`, height: '100%', background: '#8884d8' }} />
+                            </div>
+                        </div>
+                    )}
+
+                    {latestMoisture !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Moisture</strong> — {latestMoisture}%</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.round(latestMoisture))}%`, height: '100%', background: '#82ca9d' }} />
+                            </div>
+                        </div>
+                    )}
+
+                    {latestTemp !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Temperature</strong> — {latestTemp} °F</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.max(0, Math.round(((latestTemp - 30) / 70) * 100)))}%`, height: '100%', background: '#ffc658' }} />
+                            </div>
+                        </div>
+                    )}
+
+                    {latestHumidity !== null && (
+                        <div style={{ minWidth: 180, flex: 1 }}>
+                            <div style={{ fontSize: 13, marginBottom: 6 }}><strong>Humidity</strong> — {latestHumidity}%</div>
+                            <div style={{ background: '#eee', borderRadius: 6, height: 16, overflow: 'hidden' }}>
+                                <div style={{ width: `${Math.min(100, Math.round(latestHumidity))}%`, height: '100%', background: '#ff7300' }} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            <div>
+                <h1>
+                    Data for {resolvedPlantName}:
+                </h1>
+            </div>
 
             {/* TODO: add some toggles and/or inputs here to allow users to customize chart time range... */}
             {/* TODO: show some stats about the data (we might want to show the mean or sum?) */}

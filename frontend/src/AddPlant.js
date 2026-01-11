@@ -59,7 +59,7 @@ export default function AddPlant({ onDone }) {
 
   return (
     <div className="container">
-      <h3>Add a new plant</h3>
+      <h1>Add a new plant</h1>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: 8 }}>
           <label>
