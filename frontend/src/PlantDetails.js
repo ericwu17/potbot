@@ -29,6 +29,13 @@ export default function PlantDetails() {
     const [error, setError] = useState(null)
     const [logs, setLogs] = useState(null)
 
+    const [latestMoisture, setLatestMoisture] = useState(null);
+    const [latestTemp, setLatestTemp] = useState(null);
+    const [latestHumidity, setLatestHumidity] = useState(null);
+    const [latestLight, setLatestLight] = useState(null);
+
+    console.log(latestMoisture, latestTemp, latestHumidity, latestLight);
+
     useEffect(() => {
         if (!resolvedPlantID) {
             setError('Missing plant id')
@@ -86,6 +93,75 @@ export default function PlantDetails() {
             })
     }
 
+    // Get latest light
+    useEffect(() => {
+        if (!logs || !logs.light) {
+            return;
+        }
+        const lightMap = {};
+        logs.light.forEach(entry => (lightMap[entry.time] = entry.val));
+        const times = Object.keys(lightMap).sort();
+        const sortedLightTimes = Object.keys(lightMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedLightTimes[sortedLightTimes.length - 1];
+            setLatestLight(lightMap[latestTime]);
+        } else {
+            setLatestLight(null);
+        }
+    }, [logs]);
+
+    // Get latest moisture
+    useEffect(() => {
+        if (!logs || !logs.moisture) {
+            return;
+        }
+        const moistureMap = {};
+        logs.moisture.forEach(entry => (moistureMap[entry.time] = entry.val));
+        const times = Object.keys(moistureMap).sort();
+        const sortedMoistureTimes = Object.keys(moistureMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedMoistureTimes[sortedMoistureTimes.length - 1];
+            setLatestMoisture(moistureMap[latestTime]);
+        } else {
+            setLatestMoisture(null);
+        }
+    }, [logs]);
+
+    // Get latest temperature
+    useEffect(() => {
+        if (!logs || !logs.temp) {
+            return;
+        }
+        const tempMap = {};
+        logs.temp.forEach(entry => (tempMap[entry.time] = entry.val));
+        const times = Object.keys(tempMap).sort();
+        const sortedTempTimes = Object.keys(tempMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedTempTimes[sortedTempTimes.length - 1];
+            setLatestTemp(tempMap[latestTime]);
+        } else {
+            setLatestTemp(null);
+        }
+    }, [logs]);
+
+    // Get latest humidity
+    useEffect(() => {
+        if (!logs || !logs.humidity) {
+            return;
+        }
+        const humidityMap = {};
+        logs.humidity.forEach(entry => (humidityMap[entry.time] = entry.val));
+        const times = Object.keys(humidityMap).sort();
+        const sortedHumidityTimes = Object.keys(humidityMap).sort();
+        if (times.length > 0) {
+            const latestTime = sortedHumidityTimes[sortedHumidityTimes.length - 1];
+            setLatestHumidity(humidityMap[latestTime]);
+        } else {
+            setLatestHumidity(null);
+        }
+    }, [logs]);
+
+    
 
     var details = null;
 
