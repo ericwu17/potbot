@@ -2,6 +2,7 @@ import random
 import RPi.GPIO as GPIO
 from mpu6050 import mpu6050
 from bme280 import BME280
+import adafruit_tsl2591
 
 import Adafruit_ADS1x15
 import time
@@ -10,21 +11,28 @@ import math
 import utils
 import config
 
+i2c = busio.I2C(board.SCL, board.SDA)
+sensor = adafruit_tsl2591.TSL2591(i2c)
+
 
 IMU_sensor = None
 BME_sensor = None
 adc = None
 ADC_GAIN = 1
+light_sensor = None
 
 def initialize_sensors():
     global IMU_sensor
     global BME_sensor
     global adc
+    global light_sensor
 
 
     if config.ENABLE_SENSOR_LOGGING or config.ENABLE_FALL_NOTIFICATIONS:
         IMU_sensor = mpu6050(utils.IMU_ADDR)
         adc = Adafruit_ADS1x15.ADS1115(busnum=1)
+        i2c = busio.I2C(board.SCL, board.SDA)
+        sensor = adafruit_tsl2591.TSL2591(i2c)
     if config.ENABLE_SENSOR_LOGGING:
         GPIO.setup(utils.SOIL_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
         BME_sensor = BME280(address=utils.TEMP_ADDR)
@@ -72,7 +80,7 @@ def read_light():
     # TODO: implement actual sensor logic
 
     # for now, return a random number
-    return random.uniform(0, 100)
+    return light_sensor.lux
 
 def read_temp():
     global BME_sensor
