@@ -3,6 +3,7 @@ import Landing from './Landing'
 import AddPlant from './AddPlant'
 import PlantDetails from './PlantDetails'
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
+import { Homepage } from './Homepage'
 
 function Navbar({ user, onLogout }) {
   return (
@@ -24,7 +25,6 @@ function App() {
   // user state and a wrapper setter that persists to localStorage
   const [user, setUserState] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [plants, setPlants] = useState(null)
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -74,25 +74,6 @@ function App() {
       .finally(() => setLoading(false))
   }, [])
 
-  // fetch plants when we have a logged-in user and are on the home route
-  useEffect(() => {
-    if (!user) {
-      setPlants(null)
-      return
-    }
-    if (location.pathname !== '/') return
-
-    fetch('/api/get_all_my_plants', { credentials: 'include' })
-      .then(res => {
-        if (!res.ok) throw new Error('failed')
-        return res.json()
-      })
-      .then(data => setPlants(data))
-      .catch(err => {
-        console.warn('could not fetch plants', err)
-        setPlants([])
-      })
-  }, [user, location.pathname])
 
   async function logout() {
     await fetch('/api/logout', { method: 'POST', credentials: 'include' })
@@ -109,29 +90,7 @@ function App() {
       <Navbar user={user} onLogout={logout} />
       <div className="container">
         <Routes>
-          <Route path="/" element={(
-            <>
-              {plants && plants.length > 0 ? (
-                <div>
-                  <h3>Your plants</h3>
-                  <p>To do: implement this page as a list of icons, and also show the "last connected" time of each plant.</p>
-                  <ul>
-                    {plants.map((p, i) => (
-                      <li key={i}>
-                        {p.plantName} of type: {p.type}
-                        <Link style={{ marginLeft: 12 }} to={{ pathname: `/plants/${p.plantID}` }} state={{ plantName: p.plantName }}>Details</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <>
-                  <h3>Welcome. This is a blank page, since you don't have any plants yet.</h3>
-                </>
-              )}
-              <p>You're logged in as: {user.username}</p>
-            </>
-          )} />
+          <Route path="/" element={<Homepage user={user} />} />
 
           <Route path="/add" element={<AddPlant onDone={() => navigate('/')} />} />
 
