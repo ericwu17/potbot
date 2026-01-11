@@ -74,9 +74,21 @@ func main() {
 	http.HandleFunc("/api/generate_plants", withCORS(handleGeneratePlants))
 	http.HandleFunc("/api/ping", withCORS(handlePing))
 
-	// Serve frontend static if built into ./frontend/build
+	// Serve frontend static files with SPA fallback
 	fs := http.FileServer(http.Dir("../frontend/build"))
-	http.Handle("/", fs)
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		path := "../frontend/build" + r.URL.Path
+
+		// Check if the file exists
+		if _, err := os.Stat(path); os.IsNotExist(err) {
+			// File doesn't exist, serve index.html for client-side routing
+			http.ServeFile(w, r, "../frontend/build/index.html")
+			return
+		}
+
+		// File exists, serve it normally
+		fs.ServeHTTP(w, r)
+	})
 
 	port := os.Getenv("PORT")
 	if port == "" {
